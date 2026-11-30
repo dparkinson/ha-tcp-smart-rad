@@ -156,19 +156,12 @@ and open-window behaviour have not all been decoded.
 
 ## Version 0.2.0: real-time device updates
 
-Replace the installed `tcp_smart_rad` folder with the new version and restart Home
-Assistant. Existing entries, credentials and entity IDs are preserved; no re-pairing
-is required.
-
-Validation includes a real read-only SSE connection receiving the initial device
-snapshot, plus simulated external changes through Home Assistant's entity lifecycle.
-No physical radiator setting was changed to validate this release.
-
-Optional read-only streaming probe (prompts for your login without saving it):
-
-```sh
-.venv/bin/python tools/live_probe.py --stream-seconds 15
-```
+- Real-time device updates through Firebase streaming, including changes made in
+  the TCP Smart Rad app or another client.
+- Automatic reconnection with backoff and token renewal.
+- Polling fallback when streaming is unavailable.
+- Immediate cloud read-back after control commands.
+- Existing account configuration and entity IDs are preserved when upgrading.
 
 ## Version 0.2.1
 
