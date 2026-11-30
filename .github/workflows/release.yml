@@ -58,6 +58,7 @@ jobs:
           name: TCP Smart Rad ${{ needs.version.outputs.version }}
           files: dist/tcp_smart_rad-${{ needs.version.outputs.version }}.zip
           fail_on_unmatched_files: true
+          body_path: release_notes/${{ needs.version.outputs.version }}.md
           generate_release_notes: true
           draft: false
           prerelease: false

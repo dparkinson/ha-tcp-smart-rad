@@ -18,6 +18,9 @@ def check_release(tag, root):
     version = tag[1:]
     if manifest["version"] != version or project["project"]["version"] != version:
         raise ValueError("Tag, manifest.json and pyproject.toml versions must match")
+    notes = root / "release_notes" / f"{version}.md"
+    if not notes.is_file() or not notes.read_text().strip():
+        raise ValueError("Add non-empty release notes at release_notes/<version>.md")
     return version
 
 

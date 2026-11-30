@@ -12,6 +12,8 @@ def project(root, manifest="0.3.0", project="0.3.0"):
     folder.mkdir(parents=True)
     (folder / "manifest.json").write_text(json.dumps({"version": manifest}))
     (root / "pyproject.toml").write_text(f'[project]\nversion = "{project}"\n')
+    (root / "release_notes").mkdir()
+    (root / "release_notes/0.3.0.md").write_text("Release features")
 
 
 def test_matching_release_version(tmp_path):
@@ -30,6 +32,13 @@ def test_invalid_release_tag(tmp_path, tag):
 def test_mismatched_versions_are_rejected(tmp_path, manifest, version):
     project(tmp_path, manifest, version)
     with pytest.raises(ValueError, match="must match"):
+        check_release("v0.3.0", tmp_path)
+
+
+def test_release_notes_are_required(tmp_path):
+    project(tmp_path)
+    (tmp_path / "release_notes/0.3.0.md").write_text("  ")
+    with pytest.raises(ValueError, match="release notes"):
         check_release("v0.3.0", tmp_path)
 
 

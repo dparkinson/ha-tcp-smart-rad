@@ -27,6 +27,8 @@ read-only GitHub token and does not post pull-request comments or publish anythi
 ## Release
 
 1. Keep `manifest.json` and `pyproject.toml` on the same stable version.
+   Write user-facing notes in `release_notes/<version>.md`; these become the
+   GitHub release body, followed by GitHub's generated changelog.
 2. Commit the version changes and push the branch, including the release workflow.
 3. Create and push the matching tag:
 
