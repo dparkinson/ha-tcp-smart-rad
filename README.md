@@ -1,5 +1,7 @@
 # TCP Smart Rad for Home Assistant
 
+<img src="assets/tcp-smart-rad.png" alt="TCP Smart Rad" width="128">
+
 Unofficial custom integration for radiators controlled by the **TCP Smart Rad** app,
 using its Firebase cloud backend. The API has been verified with a TCP SMAWRA1500WOIL1069 1,500 W radiator.
 Other models using the same backend may work; Tuya-based TCP products and TCP+ are
@@ -96,7 +98,10 @@ serial numbers, radiator names, locations, passwords and schedule contents.
 - `custom_components/tcp_smart_rad/`: installable integration.
 - `tests/`: mocked API, Home Assistant entity and config-flow tests.
 - `tools/`: optional read-only live validation; never runs in Home Assistant.
-- `dist/tcp_smart_rad-0.2.1.zip`: packaged custom_components directory after build.
+- `dist/tcp_smart_rad-0.2.2.zip`: packaged custom_components directory after build.
+
+Build the release ZIP with `.venv/bin/python tools/build_release.py`. The integration
+ships its icon in `brand/`, supported by Home Assistant 2026.3 and later.
 
 Run tests in an isolated environment:
 
