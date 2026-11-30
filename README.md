@@ -1,0 +1,145 @@
+# TCP Smart Rad for Home Assistant
+
+Unofficial custom integration for radiators controlled by the **TCP Smart Rad** app,
+using its Firebase cloud backend. The API has been verified with a TCP SMAWRA1500WOIL1069 1,500 W radiator.
+Other models using the same backend may work; Tuya-based TCP products and TCP+ are
+not confirmed compatible.
+
+## Install
+
+1. Copy `custom_components/tcp_smart_rad` into your Home Assistant configuration's
+   `custom_components` directory, producing `/config/custom_components/tcp_smart_rad/manifest.json`.
+2. Restart Home Assistant.
+3. Open **Settings → Devices & services → Add integration → TCP Smart Rad**.
+4. Enter the email and password used in the TCP Smart Rad app.
+
+No YAML, Firebase developer account, API key entry or MQTT broker is required.
+Internet access is required. You can also add this repository in HACS as a custom
+repository with the **Integration** category, download it, and restart Home Assistant.
+This repository is not part of the default HACS catalog.
+
+## Entities
+
+Each discovered radiator becomes one Home Assistant device with:
+
+- **Climate**: current probe temperature, target temperature, on/off, manual Heat
+  mode and Auto (the existing radiator schedule). A target change selects manual
+  mode and preserves the existing power state. Turn it on separately if required.
+- **Temperature sensor**: probe reading, suitable for history and automations.
+- **Last completed hour energy**: backend `kw_h`, in kWh.
+- **Last completed hour effective power**: backend `effective_power`, in watts.
+  This is an interval statistic, apparently runtime-derived; it is not instantaneous
+  measured electrical power.
+- **Last completed hour heating runtime**: backend `total_working_time`, in seconds.
+- **Today reported energy**: today's aggregate if published by the backend.
+- **Diagnostic binary sensors**: heating fault, probe fault, weak Wi-Fi, reported
+  online, and raw open-window status.
+- **Optional diagnostic sensors**, disabled by default: target temperature, rated
+  wattage, raw warming status code, internal temperature value, last device sync.
+
+History entities include their date or hour start as attributes. The last completed
+hour searches the preceding five slots. Missing or denied history becomes unknown;
+no consumption values are fabricated. Interval energy sensors are deliberately not
+advertised as cumulative Energy Dashboard meters, and effective power is not given
+measurement statistics because repeated hourly samples could be misleading.
+
+Schedule editing, display settings, firmware updates, passwords, locks, tariff writes
+and other unverified settings are not exposed as controls. Existing schedules are
+preserved. Auto mode sends the documented `mode=auto` field, but its physical
+behaviour still needs verification in Home Assistant. Only target, power, and mode
+fields can be written by this client.
+
+## Updates and availability
+
+Device changes are received through an authenticated Firebase **Server-Sent Events
+(SSE) stream**, one connection per account-linked radiator. Temperature, target,
+mode, power, name and diagnostic changes from the app or other clients are reflected
+as soon as Firebase sends them. A physical button change is visible after the
+radiator uploads it; this integration cannot make that upload happen sooner.
+
+Streams handle full snapshots, nested replacements, partial updates and deletions.
+They reconnect with a fresh snapshot after disconnection, using exponential backoff
+(up to 60 seconds plus jitter), and renew credentials before token expiry. Revoked
+account credentials trigger Home Assistant reauthentication. Streams are cancelled
+and HTTP responses closed when the integration unloads.
+
+A separate 60-second poll remains active for discovery, reconciliation and fallback,
+even while updates are arriving. Changes during a poll take precedence over its
+older device snapshot. History remains polled every 15 minutes and at local date
+changes; consumption statistics are not streamed. All entities share a coordinator;
+changing a control still triggers cloud read-back. Failures are reported instead of
+silently showing optimistic state. New account-linked radiators are discovered
+during subsequent polls and receive their own streams.
+
+The backend history timezone is unverified: queries assume the Home Assistant
+configured timezone. Set that to the installation's timezone. Current data can be
+stale even when a Firebase read succeeds. The diagnostic last-sync sensor helps
+identify this. `is_alive` and window flags are backend claims, not independent
+connectivity or window sensors. No `hvac_action` is guessed from temperatures or
+`status_warming`; the latter's encoding is not verified.
+
+## Credentials and privacy
+
+Enter credentials through Home Assistant's setup UI. Home Assistant stores them
+in its config-entry storage, under its normal configuration/backup security model;
+this is **not an encrypted credential vault**. Secure your HA host and backups.
+ID and refresh tokens are held in memory. Expired tokens are renewed; rejected
+credentials start Home Assistant's reauthentication flow.
+
+The client reads installations filtered by the authenticated user's ID, then only
+linked radiators and their history. Errors omit request URLs, bodies, passwords,
+and tokens. Diagnostic downloads use an allowlist and exclude account data,
+serial numbers, radiator names, locations, passwords and schedule contents.
+
+## Project and validation
+
+- `custom_components/tcp_smart_rad/`: installable integration.
+- `tests/`: mocked API, Home Assistant entity and config-flow tests.
+- `tools/`: optional read-only live validation; never runs in Home Assistant.
+- `dist/tcp_smart_rad-0.2.1.zip`: packaged custom_components directory after build.
+
+Run tests in an isolated environment:
+
+```sh
+uv venv --python 3.13
+uv pip install --python .venv/bin/python -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+.venv/bin/ruff check .
+```
+
+Tested with Home Assistant 2026.2.3 and Python 3.13, and deployed on Home Assistant
+2026.11.3. A real cloud read is separate from lifecycle validation; automated tests
+do not change physical radiator settings. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for test instructions and guidance on reporting bugs.
+
+## Protocol references
+
+- Public Firebase configuration: https://oem1-elife-cloud-prod.firebaseapp.com/__/firebase/init.json
+- Equation/Rointe reference: https://github.com/AndreMiras/equation-connect.js
+- Hourly energy-history reference: https://github.com/tggm/rointe-sdk
+
+This is a community project, not an official TCP/Rointe integration. Cloud changes
+can affect compatibility. The app's `temp_calc`, warming codes, monetary estimates
+and open-window behaviour have not all been decoded.
+
+## Version 0.2.0: real-time device updates
+
+Replace the installed `tcp_smart_rad` folder with the new version and restart Home
+Assistant. Existing entries, credentials and entity IDs are preserved; no re-pairing
+is required.
+
+Validation includes a real read-only SSE connection receiving the initial device
+snapshot, plus simulated external changes through Home Assistant's entity lifecycle.
+No physical radiator setting was changed to validate this release.
+
+Optional read-only streaming probe (prompts for your login without saving it):
+
+```sh
+.venv/bin/python tools/live_probe.py --stream-seconds 15
+```
+
+## Version 0.2.1
+
+Uses the native temperature properties on newer Home Assistant releases while
+retaining compatibility with the 2026.2 test environment. Diagnostics now report
+stream event counts and whether the stream task is running, without device IDs.

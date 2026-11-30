@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.DS_Store
+dist/
+.env
+.env.*
+DEPLOYMENT.txt
+*.log
+*.pem
+*.key
+*.p12
+*.pfx

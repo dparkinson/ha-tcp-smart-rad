@@ -1,0 +1,33 @@
+{
+  "title": "TCP Smart Rad",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect TCP Smart Rad",
+        "description": "Enter your TCP Smart Rad app login. Internet access is required. Credentials are stored by Home Assistant in its configuration.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect TCP Smart Rad",
+        "description": "Enter the login for the same TCP Smart Rad account.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Login rejected. Check your email and password.",
+      "cannot_connect": "Unable to read your radiator account. Please try again.",
+      "no_devices": "No supported radiators were found on this account.",
+      "wrong_account": "Use the same account as the existing integration."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Login updated successfully."
+    }
+  }
+}

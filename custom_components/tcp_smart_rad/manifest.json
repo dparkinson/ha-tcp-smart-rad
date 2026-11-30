@@ -1,0 +1,12 @@
+{
+  "domain": "tcp_smart_rad",
+  "name": "TCP Smart Rad",
+  "version": "0.2.1",
+  "config_flow": true,
+  "integration_type": "hub",
+  "iot_class": "cloud_push",
+  "requirements": [],
+  "codeowners": [],
+  "dependencies": [],
+  "documentation": "https://github.com/AndreMiras/equation-connect.js"
+}
