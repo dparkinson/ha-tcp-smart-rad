@@ -131,12 +131,13 @@ class TcpApi:
             params["auth"] = self._token
             return await self._request("GET", url, params=params)
 
-    async def devices(self):
+    async def discover_devices(self):
+        """Refresh account membership without fetching every device's state."""
         await self.authenticate()
         installations = await self._database("installations2", orderBy="userid", equalTo=self.uid)
         if installations is None:
             self._devices = set()
-            return {}
+            return set()
         if not isinstance(installations, dict):
             raise ApiError("Unexpected installation format")
         ids = set()
@@ -145,10 +146,27 @@ class TcpApi:
                 ids.update(linked_ids(installation))
         # Only Firebase-safe device IDs from the authenticated account's links.
         ids = {key for key in ids if isinstance(key, str) and key and not any(c in key for c in "/.#$[]")}
+        self._devices = ids
+        return ids
+
+    async def device(self, device_id):
+        """Fetch one linked device for startup, fallback or command verification."""
+        if device_id not in self._devices:
+            raise ApiError("Device is not linked to this account")
+        record = await self._database(f"devices/{device_id}")
+        if record is None:
+            return None
+        if not isinstance(record, dict) or not isinstance(record.get("data"), dict):
+            raise ApiError("Unexpected device format")
+        return record
+
+    async def devices(self):
+        """Initial account discovery and state snapshot."""
+        ids = await self.discover_devices()
         results = {}
         for device_id in sorted(ids):
-            device = await self._database(f"devices/{device_id}")
-            if isinstance(device, dict) and isinstance(device.get("data"), dict):
+            device = await self.device(device_id)
+            if device is not None:
                 results[device_id] = device
         self._devices = set(results)
         return results

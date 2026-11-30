@@ -1,7 +1,7 @@
 {
   "domain": "tcp_smart_rad",
   "name": "TCP Smart Rad",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "config_flow": true,
   "integration_type": "hub",
   "iot_class": "cloud_push",

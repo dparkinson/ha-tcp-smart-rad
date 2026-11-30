@@ -65,13 +65,18 @@ They reconnect with a fresh snapshot after disconnection, using exponential back
 account credentials trigger Home Assistant reauthentication. Streams are cancelled
 and HTTP responses closed when the integration unloads.
 
-A separate 60-second poll remains active for discovery, reconciliation and fallback,
-even while updates are arriving. Changes during a poll take precedence over its
-older device snapshot. History remains polled every 15 minutes and at local date
-changes; consumption statistics are not streamed. All entities share a coordinator;
-changing a control still triggers cloud read-back. Failures are reported instead of
-silently showing optimistic state. New account-linked radiators are discovered
-during subsequent polls and receive their own streams.
+Device-state polling runs every 60 seconds **only for radiators without a healthy
+stream**. It stops after a stream reconnects and supplies a valid snapshot. Quiet
+streams remain healthy while Firebase keep-alives arrive; a 90-second socket read
+timeout detects a stalled connection. Startup and newly discovered radiators also
+receive an initial state read.
+
+Account membership is checked every 15 minutes without re-reading existing healthy
+radiators. Energy history has its own 15-minute schedule and refreshes at local
+date changes; consumption statistics are not streamed. New radiators receive their
+own streams. Commands always trigger an immediate read-back of the affected
+radiator, even while streaming. Changes arriving during a fallback read take
+precedence over its older snapshot.
 
 The backend history timezone is unverified: queries assume the Home Assistant
 configured timezone. Set that to the installation's timezone. Current data can be
@@ -98,7 +103,7 @@ serial numbers, radiator names, locations, passwords and schedule contents.
 - `custom_components/tcp_smart_rad/`: installable integration.
 - `tests/`: mocked API, Home Assistant entity and config-flow tests.
 - `tools/`: optional read-only live validation; never runs in Home Assistant.
-- `dist/tcp_smart_rad-0.2.2.zip`: packaged custom_components directory after build.
+- `dist/tcp_smart_rad-0.3.0.zip`: packaged custom_components directory after build.
 
 Build the release ZIP with `.venv/bin/python tools/build_release.py`. The integration
 ships its icon in `brand/`, supported by Home Assistant 2026.3 and later.
@@ -148,3 +153,10 @@ Optional read-only streaming probe (prompts for your login without saving it):
 Uses the native temperature properties on newer Home Assistant releases while
 retaining compatibility with the 2026.2 test environment. Diagnostics now report
 stream event counts and whether the stream task is running, without device IDs.
+
+## Version 0.3.0
+
+State reads are now a fallback for disconnected streams rather than a continuous
+60-second poll. Device discovery and energy history run independently every 15
+minutes. Command verification reads only the radiator being controlled. Diagnostics
+include stream connection health as well as event counts.

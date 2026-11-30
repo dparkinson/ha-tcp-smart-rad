@@ -16,6 +16,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
                 "firmware": record.get("firmware", {}).get("firmware_version_device"),
                 "history_available": bool(record.get("history", {}).get("hour")),
                 "stream_events_received": getattr(coordinator, "_stream_versions", {}).get(device_id, 0),
+                "stream_connected": device_id in getattr(coordinator, "_stream_connected", set()),
                 "stream_task_running": (
                     device_id in getattr(coordinator, "_stream_tasks", {})
                     and not coordinator._stream_tasks[device_id].done()

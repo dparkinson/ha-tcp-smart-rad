@@ -58,6 +58,14 @@ async def test_discovery_is_account_filtered_and_read_only():
     assert json.loads(params["orderBy"]) == "userid"
 
 
+async def test_membership_discovery_does_not_fetch_device_state():
+    session = signed_session(Reply({"home": {"devices": {"radiator": True}}}))
+    api = TcpApi(session, "email", "password")
+    assert await api.discover_devices() == {"radiator"}
+    assert [call[0] for call in session.calls] == ["POST", "GET"]
+    assert "installations2.json" in session.calls[-1][1]
+
+
 async def test_refresh_replaces_expired_token():
     session = signed_session(
         Reply({"id_token": "NEW", "refresh_token": "NEXT", "user_id": "owner", "expires_in": "3600"})

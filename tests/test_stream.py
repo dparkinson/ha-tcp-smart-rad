@@ -112,9 +112,11 @@ async def test_stream_reconnect_and_shutdown(tmp_path):
         coordinator.async_start_streaming()
         await asyncio.wait_for(connected.wait(), 2)
         assert coordinator.data["r"]["data"]["temp"] == 19
+        assert "r" in coordinator._stream_connected
         await coordinator.async_shutdown()
     assert cancelled.is_set()
     assert not coordinator._stream_tasks
+    assert not coordinator._stream_connected
     assert calls == 2
 
 
