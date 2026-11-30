@@ -26,12 +26,28 @@ read-only GitHub token and does not post pull-request comments or publish anythi
 
 ## Release
 
-1. Keep `manifest.json` and `pyproject.toml` on the same version.
-2. Build the archive with `.venv/bin/python tools/build_release.py`.
-3. After the checks pass, publish a full GitHub release for that version, such as
-   `v0.3.0`, with release notes and the built ZIP. A tag alone is not sufficient
-   for a catalog submission.
-4. Check installation as a custom integration repository in Marketplace/HACS.
+1. Keep `manifest.json` and `pyproject.toml` on the same stable version.
+2. Commit the version changes and push the branch, including the release workflow.
+3. Create and push the matching tag:
+
+   ```sh
+   git tag v0.3.0
+   git push origin v0.3.0
+   ```
+
+4. The **Release** workflow checks that the tag matches both version files, then
+   runs the reusable validation workflow: HACS, hassfest, tests and lint.
+5. Only after every check succeeds, it builds the integration ZIP and publishes a
+   full GitHub release with the ZIP attached and automatically generated notes.
+6. Check installation as a custom integration repository in Marketplace/HACS.
+
+Ordinary branch pushes do not publish releases. Tags must use `vMAJOR.MINOR.PATCH`;
+prerelease tags are not supported by this workflow. An invalid or mismatched tag
+fails before validation/publishing. No personal access token is required: only the
+publishing job receives `contents: write` on GitHub's built-in workflow token.
+
+For a local preflight, run `.venv/bin/python tools/check_release.py v0.3.0`.
+Build a ZIP locally with `.venv/bin/python tools/build_release.py` if needed.
 
 Use the source-tree layout in this repository for Marketplace/HACS installs.
 The ZIP is a convenience download for manual installation; `zip_release` is not

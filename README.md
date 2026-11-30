@@ -140,9 +140,11 @@ do not change physical radiator settings. See [CONTRIBUTING.md](CONTRIBUTING.md)
 for test instructions and guidance on reporting bugs.
 
 GitHub Actions runs HACS validation, hassfest, tests and lint on pushes and pull
-requests. These checks do not publish releases or submit the repository to the
-catalog. See [the publishing checklist](.github/PUBLISHING.md) for the remaining
-repository settings and release steps.
+requests. A separate release workflow publishes a GitHub release and integration
+ZIP when a stable version tag such as `v0.3.0` is pushed, after version checks and
+all validation jobs pass. Ordinary branch pushes do not publish releases, and no
+workflow submits the repository to the catalog. See [the publishing checklist](.github/PUBLISHING.md)
+for repository settings and release steps.
 
 ## Protocol references
 
