@@ -9,6 +9,25 @@ not confirmed compatible.
 
 ## Install
 
+### Custom repository
+
+This integration is **not listed in the default Marketplace/HACS catalog**.
+Install it by adding the GitHub repository yourself:
+
+1. Open **Settings → Marketplace** on Home Assistant 2026.11 or later, or **HACS**
+   on older installations.
+2. Open the menu and select **Custom repositories**.
+3. Enter `https://github.com/dparkinson/ha-tcp-smart-rad` as the repository URL
+   and select **Integration** as the category/type.
+4. Add the repository, find **TCP Smart Rad**, and download/install it.
+5. Restart Home Assistant if prompted.
+6. Open **Settings → Devices & services → Add integration → TCP Smart Rad**.
+7. Enter the email and password used in the TCP Smart Rad app.
+
+Restart Home Assistant after updating an already loaded integration.
+
+### Manual installation
+
 1. Copy `custom_components/tcp_smart_rad` into your Home Assistant configuration's
    `custom_components` directory, producing `/config/custom_components/tcp_smart_rad/manifest.json`.
 2. Restart Home Assistant.
@@ -16,9 +35,7 @@ not confirmed compatible.
 4. Enter the email and password used in the TCP Smart Rad app.
 
 No YAML, Firebase developer account, API key entry or MQTT broker is required.
-Internet access is required. You can also add this repository in HACS as a custom
-repository with the **Integration** category, download it, and restart Home Assistant.
-This repository is not part of the default HACS catalog.
+Internet access is required.
 
 ## Entities
 
@@ -121,6 +138,11 @@ Tested with Home Assistant 2026.2.3 and Python 3.13, and deployed on Home Assist
 2026.11.3. A real cloud read is separate from lifecycle validation; automated tests
 do not change physical radiator settings. See [CONTRIBUTING.md](CONTRIBUTING.md)
 for test instructions and guidance on reporting bugs.
+
+GitHub Actions runs HACS validation, hassfest, tests and lint on pushes and pull
+requests. These checks do not publish releases or submit the repository to the
+catalog. See [the publishing checklist](.github/PUBLISHING.md) for the remaining
+repository settings and release steps.
 
 ## Protocol references
 

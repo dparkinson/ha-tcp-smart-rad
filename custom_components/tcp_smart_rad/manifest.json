@@ -1,12 +1,18 @@
 {
   "domain": "tcp_smart_rad",
   "name": "TCP Smart Rad",
-  "version": "0.3.0",
+  "categories": [
+    "climate.thermostats_heating"
+  ],
+  "codeowners": [
+    "@dparkinson"
+  ],
   "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/dparkinson/ha-tcp-smart-rad",
   "integration_type": "hub",
   "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/dparkinson/ha-tcp-smart-rad/issues",
   "requirements": [],
-  "codeowners": [],
-  "dependencies": [],
-  "documentation": "https://github.com/AndreMiras/equation-connect.js"
+  "version": "0.3.0"
 }
