@@ -175,3 +175,10 @@ State reads are now a fallback for disconnected streams rather than a continuous
 60-second poll. Device discovery and energy history run independently every 15
 minutes. Command verification reads only the radiator being controlled. Diagnostics
 include stream connection health as well as event counts.
+
+## Support
+
+If this integration has been useful to you, you can support its development by
+buying me a coffee. Thank you!
+
+<a href="https://buymeacoffee.com/dparkinson"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="60" width="217"></a>
